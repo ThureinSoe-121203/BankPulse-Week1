@@ -19,8 +19,12 @@ public class FileStorage {
     public static final String FILE_NAME = "accounts.txt";
 
     public static void saveAccounts(List<Account> accounts) {
+        saveAccounts(accounts, FILE_NAME);
+    }
+
+    public static void saveAccounts(List<Account> accounts, String path) {
         try (BufferedWriter writer = new BufferedWriter(
-                new FileWriter(FILE_NAME))) {
+                new FileWriter(path))) {
             for (Account account : accounts) {
                 writer.write("ACCOUNT|" + account.getAccountNumber() + "|"
                         + account.getHolderName().replace("|", " ") + "|"
@@ -33,15 +37,19 @@ public class FileStorage {
                 }
             }
         } catch (IOException e) {
-            System.out.println("Could not save " + FILE_NAME
+            System.out.println("Could not save " + path
                     + ": " + e.getMessage());
         }
     }
 
     public static List<Account> loadAccounts() {
+        return loadAccounts(FILE_NAME);
+    }
+
+    public static List<Account> loadAccounts(String path) {
         List<Account> accounts = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(
-                new FileReader(FILE_NAME))) {
+                new FileReader(path))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isBlank()) {
