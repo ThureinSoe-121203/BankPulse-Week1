@@ -3,23 +3,25 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * One deposit or withdrawal on an account (Week 2).
- * Records when it happened, its type, the amount and the
- * balance that resulted from it.
+ * Records the date/time, the type (enum DEPOSIT or WITHDRAWAL),
+ * the amount and the balance that resulted from it.
  */
 public class Transaction {
+    public enum Type { DEPOSIT, WITHDRAWAL }
+
     private static final DateTimeFormatter DISPLAY =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final LocalDateTime timestamp;
-    private final String type;
+    private final Type type;
     private final double amount;
     private final double balanceAfter;
 
-    public Transaction(String type, double amount, double balanceAfter) {
+    public Transaction(Type type, double amount, double balanceAfter) {
         this(LocalDateTime.now(), type, amount, balanceAfter);
     }
 
-    public Transaction(LocalDateTime timestamp, String type,
+    public Transaction(LocalDateTime timestamp, Type type,
                        double amount, double balanceAfter) {
         this.timestamp = timestamp;
         this.type = type;
@@ -28,7 +30,7 @@ public class Transaction {
     }
 
     public LocalDateTime getTimestamp() { return timestamp; }
-    public String getType() { return type; }
+    public Type getType() { return type; }
     public double getAmount() { return amount; }
     public double getBalanceAfter() { return balanceAfter; }
 
@@ -40,7 +42,7 @@ public class Transaction {
     public static Transaction fromFileFields(String[] parts) {
         return new Transaction(
                 LocalDateTime.parse(parts[2]),
-                parts[3],
+                Type.valueOf(parts[3]),
                 Double.parseDouble(parts[4]),
                 Double.parseDouble(parts[5]));
     }
