@@ -11,13 +11,13 @@ jobs:
           java-version: '21'
       - name: Compile and run BankPulse twice (restart keeps data)
         run: |
-          javac Main.java Account.java Bank.java Transaction.java
+          javac *.java
           echo '--- first run: open, deposit 1000, withdraw 250, history ---'
           printf '1\nThurein Soe\n2\n1001\n1000\n3\n1001\n250\n5\n1001\n6\n' | java Main
           echo '--- second run after restart: data loaded from file ---'
           printf '4\n5\n1001\n6\n' | java Main | tee restart.txt
-          echo '--- bankpulse-data.txt ---'
-          cat bankpulse-data.txt
+          echo '--- accounts.txt ---'
+          cat accounts.txt
           grep -q 'Loaded 1 account' restart.txt
           grep -q 'DEPOSIT' restart.txt
           grep -q 'WITHDRAWAL' restart.txt
