@@ -1,22 +1,31 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
  * One bank account.
- * Week 1 concepts: fields, constructor, encapsulation (private + getters),
- * methods that validate input before changing state.
+ * Week 1: fields, constructor, encapsulation, input validation.
+ * Week 2: every deposit and withdrawal is recorded as a
+ * Transaction (date, type, amount, resulting balance) so the
+ * full history can be printed and saved to a file.
  */
 public class Account {
     private final int accountNumber;
     private final String holderName;
     private double balance;
-    private final List<String> transactions = new ArrayList<>();
+    private final List<Transaction> transactions = new ArrayList<>();
 
     public Account(int accountNumber, String holderName) {
         this.accountNumber = accountNumber;
         this.holderName = holderName;
         this.balance = 0;
-        transactions.add("Account opened. Balance: 0.00");
+    }
+
+    /** Restores an account loaded from the data file (Week 2). */
+    public Account(int accountNumber, String holderName, double balance) {
+        this.accountNumber = accountNumber;
+        this.holderName = holderName;
+        this.balance = balance;
     }
 
     public int getAccountNumber() {
@@ -31,14 +40,22 @@ public class Account {
         return balance;
     }
 
+    public List<Transaction> getTransactions() {
+        return Collections.unmodifiableList(transactions);
+    }
+
+    /** Adds a transaction loaded from the data file (Week 2). */
+    public void restoreTransaction(Transaction transaction) {
+        transactions.add(transaction);
+    }
+
     public boolean deposit(double amount) {
         if (amount <= 0) {
             System.out.println("Deposit must be positive.");
             return false;
         }
         balance += amount;
-        transactions.add(String.format("Deposit  +%.2f  Balance: %.2f", amount, balance));
-        System.out.printf("Deposited %.2f. New balance: %.2f%n", amount, balance);
+        transactions.add(new Transaction("DEPOSIT", amount, balance));
         return true;
     }
 
@@ -47,26 +64,31 @@ public class Account {
             System.out.println("Withdrawal must be positive.");
             return false;
         }
-        // Over-balance withdrawal is rejected: balance must never go negative.
         if (amount > balance) {
-            System.out.println("Insufficient balance. Withdrawal rejected.");
+            System.out.println("Insufficient funds.");
             return false;
         }
         balance -= amount;
-        transactions.add(String.format("Withdraw -%.2f  Balance: %.2f", amount, balance));
-        System.out.printf("Withdrew %.2f. New balance: %.2f%n", amount, balance);
+        transactions.add(new Transaction("WITHDRAWAL", amount, balance));
         return true;
     }
 
-    public void printTransactions() {
-        System.out.println("Transactions for account " + accountNumber + " (" + holderName + "):");
-        for (String t : transactions) {
-            System.out.println("  " + t);
-        }
+    public void printStatement() {
+        System.out.printf("Account %d (%s) - Balance: %.2f%n",
+                accountNumber, holderName, balance);
     }
 
-    @Override
-    public String toString() {
-        return String.format("%d | %s | %.2f", accountNumber, holderName, balance);
+    /** Prints the full transaction history (Week 2). */
+    public void printTransactions() {
+        System.out.printf("Transaction history for account %d (%s):%n",
+                accountNumber, holderName);
+        if (transactions.isEmpty()) {
+            System.out.println("  No transactions yet.");
+            return;
+        }
+        for (Transaction transaction : transactions) {
+            System.out.println("  " + transaction);
+        }
+        System.out.printf("  Current balance: %.2f%n", balance);
     }
 }
