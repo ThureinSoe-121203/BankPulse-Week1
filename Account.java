@@ -6,8 +6,8 @@ import java.util.List;
  * One bank account.
  * Week 1: fields, constructor, encapsulation, input validation.
  * Week 2: every deposit and withdrawal is recorded as a
- * Transaction (date, type, amount, resulting balance) so the
- * full history can be printed and saved to a file.
+ * Transaction (date, enum type, amount, resulting balance);
+ * printStatement() lists the full transaction history.
  */
 public class Account {
     private final int accountNumber;
@@ -21,30 +21,20 @@ public class Account {
         this.balance = 0;
     }
 
-    /** Restores an account loaded from the data file (Week 2). */
     public Account(int accountNumber, String holderName, double balance) {
         this.accountNumber = accountNumber;
         this.holderName = holderName;
         this.balance = balance;
     }
 
-    public int getAccountNumber() {
-        return accountNumber;
-    }
-
-    public String getHolderName() {
-        return holderName;
-    }
-
-    public double getBalance() {
-        return balance;
-    }
+    public int getAccountNumber() { return accountNumber; }
+    public String getHolderName() { return holderName; }
+    public double getBalance() { return balance; }
 
     public List<Transaction> getTransactions() {
         return Collections.unmodifiableList(transactions);
     }
 
-    /** Adds a transaction loaded from the data file (Week 2). */
     public void restoreTransaction(Transaction transaction) {
         transactions.add(transaction);
     }
@@ -55,7 +45,8 @@ public class Account {
             return false;
         }
         balance += amount;
-        transactions.add(new Transaction("DEPOSIT", amount, balance));
+        transactions.add(new Transaction(
+                Transaction.Type.DEPOSIT, amount, balance));
         return true;
     }
 
@@ -69,19 +60,16 @@ public class Account {
             return false;
         }
         balance -= amount;
-        transactions.add(new Transaction("WITHDRAWAL", amount, balance));
+        transactions.add(new Transaction(
+                Transaction.Type.WITHDRAWAL, amount, balance));
         return true;
     }
 
+    /** Prints the account and its full transaction history (Week 2). */
     public void printStatement() {
         System.out.printf("Account %d (%s) - Balance: %.2f%n",
                 accountNumber, holderName, balance);
-    }
-
-    /** Prints the full transaction history (Week 2). */
-    public void printTransactions() {
-        System.out.printf("Transaction history for account %d (%s):%n",
-                accountNumber, holderName);
+        System.out.println("Transaction history:");
         if (transactions.isEmpty()) {
             System.out.println("  No transactions yet.");
             return;
@@ -89,6 +77,9 @@ public class Account {
         for (Transaction transaction : transactions) {
             System.out.println("  " + transaction);
         }
-        System.out.printf("  Current balance: %.2f%n", balance);
+    }
+
+    public void printTransactions() {
+        printStatement();
     }
 }
