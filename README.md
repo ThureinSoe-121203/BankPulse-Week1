@@ -59,3 +59,7 @@ The **Week 2 demo** GitHub Actions workflow compiles the project, runs it
 (open account, deposit 1000, withdraw 250, view history), restarts it, and
 checks that the account, both transactions, and the 750.00 balance were
 loaded from `accounts.txt`.
+
+## Week 3 - Spring Boot REST API with H2
+
+See [WEEK3.md](WEEK3.md). Run with `mvn spring-boot:run`; endpoints under `/api/accounts` (GET all, GET by id, POST, PUT, DELETE) with DTO validation and 404 handling, backed by H2 via Spring Data JPA. Demo: the **Week 3 Spring Boot Demo** GitHub Actions workflow.
