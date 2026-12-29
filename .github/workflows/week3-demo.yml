@@ -1,0 +1,39 @@
+name: Week 3 Spring Boot Demo
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'pom.xml'
+      - '.github/workflows/week3-demo.yml'
+  workflow_dispatch:
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build and test API endpoints
+        run: |
+          mvn -B -q package -DskipTests
+          java -jar target/bankpulse-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -s http://localhost:8080/api/accounts && break || sleep 2; done
+          echo "\n--- POST create account ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/api/accounts -H 'Content-Type: application/json' -d '{"ownerName":"Thurein Soe","accountType":"SAVINGS","balance":1500.00}'
+          echo "--- GET all accounts ---"
+          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/api/accounts
+          echo "--- GET account 1 ---"
+          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/api/accounts/1
+          echo "--- PUT update account 1 ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X PUT http://localhost:8080/api/accounts/1 -H 'Content-Type: application/json' -d '{"ownerName":"Thurein Soe","accountType":"SAVINGS","balance":2000.00}'
+          echo "--- POST invalid (validation) ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/api/accounts -H 'Content-Type: application/json' -d '{"ownerName":"","accountType":"","balance":-5}'
+          echo "--- GET missing account (404) ---"
+          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/api/accounts/999
+          echo "--- DELETE account 1 ---"
+          curl -s -w "HTTP %{http_code}\n" -X DELETE http://localhost:8080/api/accounts/1
+          echo "--- GET all after delete ---"
+          curl -s http://localhost:8080/api/accounts
