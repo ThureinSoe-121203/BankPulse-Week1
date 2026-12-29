@@ -20,20 +20,25 @@ jobs:
         run: |
           mvn -B -q package -DskipTests
           java -jar target/bankpulse-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
-          for i in $(seq 1 30); do curl -s http://localhost:8080/api/accounts && break || sleep 2; done
-          echo "\n--- POST create account ---"
-          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/api/accounts -H 'Content-Type: application/json' -d '{"ownerName":"Thurein Soe","accountType":"SAVINGS","balance":1500.00}'
-          echo "--- GET all accounts ---"
-          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/api/accounts
-          echo "--- GET account 1 ---"
-          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/api/accounts/1
-          echo "--- PUT update account 1 ---"
-          curl -s -w "\nHTTP %{http_code}\n" -X PUT http://localhost:8080/api/accounts/1 -H 'Content-Type: application/json' -d '{"ownerName":"Thurein Soe","accountType":"SAVINGS","balance":2000.00}'
+          for i in $(seq 1 30); do curl -s http://localhost:8080/accounts && break || sleep 2; done
+          echo "\n--- POST /accounts create ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/accounts -H 'Content-Type: application/json' -d '{"ownerName":"Thurein Soe","accountType":"SAVINGS","balance":1500.00}'
+          curl -s -X POST http://localhost:8080/accounts -H 'Content-Type: application/json' -d '{"ownerName":"Aye Chan","accountType":"CHECKING","balance":500.00}'
+          echo "\n--- GET /accounts ---"
+          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/accounts
+          echo "--- GET /accounts/1 ---"
+          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/accounts/1
+          echo "--- POST /accounts/1/deposit 250 ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/accounts/1/deposit -H 'Content-Type: application/json' -d '{"amount":250.00}'
+          echo "--- POST /accounts/1/withdraw 100 ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/accounts/1/withdraw -H 'Content-Type: application/json' -d '{"amount":100.00}'
+          echo "--- POST /accounts/1/transfer 300 to account 2 ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/accounts/1/transfer -H 'Content-Type: application/json' -d '{"toAccountId":2,"amount":300.00}'
+          echo "--- GET /accounts/2 after transfer ---"
+          curl -s http://localhost:8080/accounts/2
+          echo "\n--- GET /accounts/1/transactions ---"
+          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/accounts/1/transactions
           echo "--- POST invalid (validation) ---"
-          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/api/accounts -H 'Content-Type: application/json' -d '{"ownerName":"","accountType":"","balance":-5}'
+          curl -s -w "\nHTTP %{http_code}\n" -X POST http://localhost:8080/accounts -H 'Content-Type: application/json' -d '{"ownerName":"","accountType":"","balance":-5}'
           echo "--- GET missing account (404) ---"
-          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/api/accounts/999
-          echo "--- DELETE account 1 ---"
-          curl -s -w "HTTP %{http_code}\n" -X DELETE http://localhost:8080/api/accounts/1
-          echo "--- GET all after delete ---"
-          curl -s http://localhost:8080/api/accounts
+          curl -s -w "\nHTTP %{http_code}\n" http://localhost:8080/accounts/999
