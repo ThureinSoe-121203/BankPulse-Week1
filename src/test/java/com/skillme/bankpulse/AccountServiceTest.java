@@ -16,14 +16,9 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class AccountServiceTest {
 
-    @Mock
-    AccountRepository accounts;
-
-    @Mock
-    TransactionRepository transactions;
-
-    @InjectMocks
-    AccountService service;
+    @Mock AccountRepository accounts;
+    @Mock TransactionRepository transactions;
+    @InjectMocks AccountService service;
 
     private Account account(String balance) {
         return new Account("Thurein", "SAVINGS", new BigDecimal(balance));
@@ -33,31 +28,26 @@ class AccountServiceTest {
         when(accounts.save(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
-    @Test
-    void depositIncreasesBalance() {
+    @Test void depositIncreasesBalance() {
         when(accounts.findById(1L)).thenReturn(Optional.of(account("100")));
         stubSave();
         Account result = service.deposit(1L, new BigDecimal("50"));
         assertEquals(0, new BigDecimal("150").compareTo(result.getBalance()));
     }
 
-    @Test
-    void withdrawDecreasesBalance() {
+    @Test void withdrawDecreasesBalance() {
         when(accounts.findById(1L)).thenReturn(Optional.of(account("200")));
         stubSave();
         Account result = service.withdraw(1L, new BigDecimal("50"));
         assertEquals(0, new BigDecimal("150").compareTo(result.getBalance()));
     }
 
-    @Test
-    void withdrawWithInsufficientFundsThrows() {
+    @Test void withdrawWithInsufficientFundsThrows() {
         when(accounts.findById(1L)).thenReturn(Optional.of(account("50")));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.withdraw(1L, new BigDecimal("100")));
+        assertThrows(IllegalArgumentException.class, () -> service.withdraw(1L, new BigDecimal("100")));
     }
 
-    @Test
-    void transferMovesMoneyBetweenAccounts() {
+    @Test void transferMovesMoneyBetweenAccounts() {
         Account from = account("500");
         Account to = new Account("Aye", "SAVINGS", new BigDecimal("200"));
         when(accounts.findById(1L)).thenReturn(Optional.of(from));
@@ -68,9 +58,8 @@ class AccountServiceTest {
         assertEquals(0, new BigDecimal("300").compareTo(to.getBalance()));
     }
 
-    @Test
-    void unknownIdThrowsAccountNotFound() {
+    @Test void unknownIdThrowsAccountNotFound() {
         when(accounts.findById(99L)).thenReturn(Optional.empty());
-        assertThrows(AccountNotFoundException.class, () -> service.get(99L));
+        assertThrows(AccountController.AccountNotFoundException.class, () -> service.get(99L));
     }
 }
